@@ -1,6 +1,10 @@
-# GENERALA 🎲
+# GENERALA · CASINO ROYALE 🎲
 
-Anotador de mesa para jugar Generala desde el celular o la compu. Sin instalación: abrí `index.html` y empezá a jugar.
+Anotador de mesa para jugar Generala desde el celular o la compu. Un paño verde, detalles dorados y puntajes en fichas. Sin instalación: abrí `index.html` y empezá a jugar.
+
+## Jugar online
+
+https://ahurtado1205-byte.github.io/generala/
 
 ## Incluye
 

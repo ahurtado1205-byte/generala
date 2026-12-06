@@ -6,7 +6,7 @@
   <title>GENERALA — anotador de mesa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script>
@@ -26,9 +26,9 @@
     };
   </script>
   <style>
-    body, button, input { font-family: 'Space Mono', monospace; }
-    h1, h2, h3, .font-black, .font-extrabold { font-family: 'Barlow Condensed', Impact, sans-serif; letter-spacing: .015em; }
-    h1 { text-transform: uppercase; font-style: italic; }
+    body, button, input { font-family: 'DM Mono', monospace; }
+    h1, h2, h3, .font-black, .font-extrabold { font-family: 'Bebas Neue', Impact, sans-serif; letter-spacing: .045em; }
+    h1 { text-transform: uppercase; }
     button { letter-spacing: .025em; }
     * {
       -webkit-tap-highlight-color: transparent;
@@ -65,9 +65,111 @@
     .dice-spin:active {
       animation: shakeDice 0.3s ease-in-out;
     }
+
+    /* Casino Royale: paño verde, marfil y detalles metálicos. */
+    body.casino-theme {
+      --felt-base: #042f24;
+      --felt-deep: #021c15;
+      --gold-primary: #d4af37;
+      --gold-bright: #f3d26b;
+      --ivory-text: #f7f4e9;
+      --felt-line: rgba(212, 175, 55, .24);
+      background: var(--felt-deep) !important;
+      color: var(--ivory-text) !important;
+    }
+    html:not(.dark) body.casino-theme {
+      --felt-base: #f7f4e9;
+      --felt-deep: #e9e1ca;
+      --gold-primary: #a98518;
+      --gold-bright: #72580d;
+      --ivory-text: #173a2e;
+      --felt-line: rgba(96, 75, 21, .2);
+    }
+    .casino-theme header, .casino-theme footer {
+      background: color-mix(in srgb, var(--felt-deep) 96%, transparent) !important;
+      border-color: var(--felt-line) !important;
+      color: var(--ivory-text) !important;
+    }
+    .casino-theme main {
+      background-color: var(--felt-base) !important;
+      background-image: radial-gradient(ellipse at 50% 0%, rgba(46, 111, 79, .32), transparent 62%),
+        repeating-linear-gradient(0deg, transparent 0 5px, rgba(255,255,255,.012) 5px 6px) !important;
+    }
+    html:not(.dark) .casino-theme main {
+      background-image: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.82), transparent 65%),
+        repeating-linear-gradient(0deg, transparent 0 5px, rgba(79,65,30,.025) 5px 6px) !important;
+    }
+    .casino-theme .text-slate-100, .casino-theme .text-white,
+    .casino-theme .text-slate-900, .casino-theme .text-slate-800,
+    .casino-theme .text-slate-700, .casino-theme .text-slate-600,
+    .casino-theme .dark\:text-white, .casino-theme .dark\:text-slate-100,
+    .casino-theme .dark\:text-slate-200, .casino-theme .dark\:text-slate-300 {
+      color: var(--ivory-text) !important;
+    }
+    .casino-theme .text-slate-500, .casino-theme .text-slate-400,
+    .casino-theme .text-slate-300, .casino-theme .dark\:text-slate-500,
+    .casino-theme .dark\:text-slate-400 { color: color-mix(in srgb, var(--ivory-text) 68%, transparent) !important; }
+    .casino-theme .dark\:bg-slate-950, .casino-theme .dark\:bg-slate-900,
+    .casino-theme .dark\:bg-slate-800, .casino-theme .dark\:bg-slate-700,
+    .casino-theme .bg-slate-50, .casino-theme .bg-slate-100,
+    .casino-theme .bg-slate-200, .casino-theme .bg-white {
+      background-color: var(--felt-deep) !important;
+    }
+    .casino-theme .dark\:border-slate-800, .casino-theme .dark\:border-slate-700,
+    .casino-theme .border-slate-200, .casino-theme .border-slate-300,
+    .casino-theme .border-slate-100 { border-color: var(--felt-line) !important; }
+    .casino-theme h1 { color: var(--gold-bright) !important; font-size: 1.85rem; line-height: 1; letter-spacing: .09em; }
+    .casino-theme .casino-sticky-head,
+    .casino-theme .casino-sticky-left,
+    .casino-theme .casino-sticky-foot,
+    .casino-theme .casino-sticky-corner { background: var(--felt-deep) !important; }
+    .casino-theme #tableHead th, .casino-theme #tableFoot td,
+    .casino-theme #tableBody td { border-color: var(--felt-line) !important; }
+    .casino-theme #tableHead th:first-child,
+    .casino-theme #tableBody td:first-child,
+    .casino-theme #tableFoot td:first-child { color: var(--gold-bright) !important; }
+    .casino-theme #tableBody td:not(:first-child) { color: var(--ivory-text) !important; }
+    .casino-theme #tableBody td:not(:first-child):hover { background: rgba(212,175,55,.12) !important; }
+    .casino-theme #tableBody tr { background: transparent !important; }
+    .casino-theme #tableBody td:not(:first-child) > span:only-child {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.8rem; height: 1.8rem; border: 1px dashed var(--felt-line);
+      border-radius: 50%; color: var(--gold-primary) !important;
+    }
+    .casino-theme .casino-score-val { color: var(--gold-bright) !important; font-size: 1.25rem; }
+    .casino-theme .casino-served-pill {
+      background: rgba(212,175,55,.18); color: var(--gold-bright);
+      border: 1px solid var(--felt-line); border-radius: 999px;
+    }
+    .casino-theme .casino-cross {
+      background: rgba(180,65,56,.2); color: #ffb0a5;
+      border: 1px solid rgba(220,100,82,.35);
+    }
+    .casino-theme .casino-chip {
+      width: clamp(2.85rem, 15vw, 4.25rem); height: clamp(2.85rem, 15vw, 4.25rem);
+      border-radius: 50%; border: 2px solid var(--gold-primary);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ivory-text); background: radial-gradient(circle at 35% 28%, #176148, var(--felt-deep) 76%) !important;
+      box-shadow: inset 0 0 0 3px var(--felt-deep), inset 0 0 0 4px var(--gold-primary), 0 4px 10px rgba(0,0,0,.25);
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .casino-theme .casino-chip:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 3px var(--felt-deep), inset 0 0 0 4px var(--gold-bright), 0 7px 14px rgba(0,0,0,.3); }
+    .casino-theme .casino-chip.is-selected { color: #1d2817 !important; background: radial-gradient(circle at 35% 28%, #ffe99a, var(--gold-primary) 80%) !important; border-color: var(--gold-bright) !important; }
+    .casino-theme #scoreOptionsGrid.grid-cols-5 { gap: .35rem; }
+    .casino-theme header button {
+      background: rgba(212,175,55,.1) !important; border-color: var(--felt-line) !important;
+      color: var(--ivory-text) !important;
+    }
+    .casino-theme footer button:first-child { background: rgba(212,175,55,.1) !important; color: var(--ivory-text) !important; border-color: var(--felt-line) !important; }
+    .casino-theme #revealBtn { background: linear-gradient(115deg, var(--gold-bright), var(--gold-primary)) !important; color: #172515 !important; }
+    .casino-theme [id$="Modal"] > div { background: var(--felt-deep) !important; border-color: var(--felt-line) !important; color: var(--ivory-text) !important; }
+    .casino-theme #scoreOptionsGrid + div { border-color: var(--felt-line) !important; }
+    .casino-theme input { background: var(--felt-base) !important; color: var(--ivory-text) !important; border-color: var(--felt-line) !important; }
+    .casino-theme .table-scroller::-webkit-scrollbar-thumb { background: rgba(212,175,55,.45); }
+    @media (prefers-reduced-motion: reduce) { .casino-theme .casino-chip { transition: none; } }
   </style>
 </head>
-<body class="h-dvh flex flex-col overflow-hidden bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 font-sans antialiased tracking-tight">
+<body class="casino-theme h-dvh flex flex-col overflow-hidden bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 font-sans antialiased tracking-tight">
 
   <!-- HEADER FIJO -->
   <header class="shrink-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
@@ -552,7 +654,7 @@
       const thead = document.getElementById('tableHead');
       let headHtml = '<tr>';
       headHtml += `
-        <th class="sticky top-0 left-0 z-30 min-w-[112px] w-[112px] bg-slate-200 dark:bg-slate-900 border-b border-r border-slate-300 dark:border-slate-800 px-3 py-2.5 text-left shadow-[2px_2px_6px_rgba(0,0,0,0.08)]">
+        <th class="casino-sticky-corner sticky top-0 left-0 z-30 min-w-[112px] w-[112px] bg-slate-200 dark:bg-slate-900 border-b border-r border-slate-300 dark:border-slate-800 px-3 py-2.5 text-left shadow-[2px_2px_6px_rgba(0,0,0,0.08)]">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Jugada</span>
         </th>
       `;
@@ -564,11 +666,11 @@
         const cupsCount = winInfo ? winInfo.count : 0;
 
         headHtml += `
-          <th class="sticky top-0 z-20 min-w-[106px] bg-white dark:bg-slate-900 border-b border-r border-slate-200 dark:border-slate-800 px-2.5 py-2 text-center shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
+          <th class="casino-sticky-head sticky top-0 z-20 min-w-[106px] bg-white dark:bg-slate-900 border-b border-r border-slate-200 dark:border-slate-800 px-2.5 py-2 text-center shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
             <div class="flex flex-col items-center justify-center">
               <div class="flex items-center justify-center gap-1 max-w-[96px]">
                 ${isLeader ? '<span class="text-xs">👑</span>' : ''}
-                <span class="font-extrabold text-xs sm:text-sm truncate ${isLeader ? 'text-amber-600 dark:text-amber-400' : ''}">${escapeHtml(p.name)}</span>
+            <span class="font-extrabold text-xs sm:text-sm truncate ${isLeader ? 'text-amber-600 dark:text-amber-400' : ''}">${escapeHtml(p.name)}</span>
               </div>
               <div class="flex items-center gap-1.5 mt-0.5">
                 ${state.revealed
@@ -602,7 +704,7 @@
 
         bodyHtml += `<tr class="${rowBg}">`;
         bodyHtml += `
-          <td class="sticky left-0 z-10 min-w-[112px] w-[112px] ${stickyLeftBg} border-b ${isDivider ? 'border-t-2 border-t-amber-500/40' : ''} border-r border-slate-300 dark:border-slate-800 px-3 py-2.5 shadow-[2px_0_6px_rgba(0,0,0,0.06)]">
+          <td class="casino-sticky-left sticky left-0 z-10 min-w-[112px] w-[112px] ${stickyLeftBg} border-b ${isDivider ? 'border-t-2 border-t-amber-500/40' : ''} border-r border-slate-300 dark:border-slate-800 px-3 py-2.5 shadow-[2px_0_6px_rgba(0,0,0,0.06)]">
             <div class="font-extrabold text-xs sm:text-sm leading-tight">${cat.label}</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">${cat.sub}</div>
           </td>
@@ -614,14 +716,14 @@
           let cellStyle = 'hover:bg-amber-500/10 active:bg-amber-500/20';
 
           if (val === 'X') {
-            cellContent = '<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-black text-sm border border-rose-500/25">✕</span>';
+            cellContent = '<span class="casino-cross inline-flex items-center justify-center w-7 h-7 rounded-lg font-black text-sm">✕</span>';
           } else if (typeof val === 'number') {
             const isServed = cat.type === 'special' && val === cat.served;
             const isMaxNum = cat.type === 'num' && val === cat.unit * 5;
             cellContent = `
-              <div class="inline-flex items-center gap-0.5 font-black text-base ${isServed || isMaxNum ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}">
-                <span>${val}</span>
-                ${isServed ? '<span class="text-xs" title="Servida">⚡</span>' : ''}
+              <div class="inline-flex items-center gap-1 font-black text-base ${isServed || isMaxNum ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}">
+                <span class="casino-score-val">${val}</span>
+                ${isServed ? '<span class="casino-served-pill text-[10px] font-extrabold px-1.5 py-0.5" title="Servida">⚡</span>' : ''}
               </div>
             `;
           }
@@ -641,7 +743,7 @@
       const tfoot = document.getElementById('tableFoot');
       let footHtml = '<tr>';
       footHtml += `
-        <td class="sticky bottom-0 left-0 z-30 min-w-[112px] w-[112px] bg-slate-200 dark:bg-slate-900 border-t-2 border-r border-slate-300 dark:border-slate-700 px-3 py-3 text-left shadow-[2px_-2px_6px_rgba(0,0,0,0.08)]">
+        <td class="casino-sticky-corner sticky bottom-0 left-0 z-30 min-w-[112px] w-[112px] bg-slate-200 dark:bg-slate-900 border-t-2 border-r border-slate-300 dark:border-slate-700 px-3 py-3 text-left shadow-[2px_-2px_6px_rgba(0,0,0,0.08)]">
           <span class="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">TOTAL</span>
         </td>
       `;
@@ -651,7 +753,7 @@
         const isLeader = state.revealed && stats.leaders.some(l => l.id === p.id);
 
         footHtml += `
-          <td class="sticky bottom-0 z-20 min-w-[106px] bg-white dark:bg-slate-900 border-t-2 border-r border-slate-300 dark:border-slate-700 px-2.5 py-3 text-center shadow-[0_-2px_6px_rgba(0,0,0,0.06)]">
+          <td class="casino-sticky-foot sticky bottom-0 z-20 min-w-[106px] bg-white dark:bg-slate-900 border-t-2 border-r border-slate-300 dark:border-slate-700 px-2.5 py-3 text-center shadow-[0_-2px_6px_rgba(0,0,0,0.06)]">
             ${state.revealed
               ? `<span class="text-base font-black ${isLeader ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}">${pStat.total}</span>`
               : `<span class="text-xs font-extrabold text-slate-400 dark:text-slate-500">🔒 ???</span>`
@@ -683,7 +785,7 @@
           const pts = mult * cat.unit;
           const active = currentVal === pts;
           buttonsHtml += `
-            <button onclick="applyCellScore(${pts})" class="py-3.5 rounded-2xl font-black text-base border transition active:scale-95 ${
+            <button onclick="applyCellScore(${pts})" class="casino-chip ${active ? 'is-selected' : ''} font-black text-base transition active:scale-95 ${
               active
                 ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
                 : 'bg-slate-100 hover:bg-amber-500/20 dark:bg-slate-800 dark:hover:bg-amber-500/20 border-slate-200 dark:border-slate-700'
@@ -701,7 +803,7 @@
         opts.forEach(o => {
           const active = currentVal === o.pts;
           buttonsHtml += `
-            <button onclick="applyCellScore(${o.pts})" class="py-3.5 px-3 rounded-2xl font-extrabold border transition active:scale-95 flex flex-col items-center justify-center ${
+            <button onclick="applyCellScore(${o.pts})" class="casino-chip ${active ? 'is-selected' : ''} font-extrabold border transition active:scale-95 flex flex-col items-center justify-center ${
               active
                 ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
                 : 'bg-slate-100 hover:bg-amber-500/20 dark:bg-slate-800 dark:hover:bg-amber-500/20 border-slate-200 dark:border-slate-700'
