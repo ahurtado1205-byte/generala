@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GENERALA — anotador de mesa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body, button, input { font-family: 'Space Mono', monospace; }
+    h1, h2, h3, .font-black, .font-extrabold { font-family: 'Barlow Condensed', Impact, sans-serif; letter-spacing: .015em; }
+    h1 { text-transform: uppercase; font-style: italic; }
+    button { letter-spacing: .025em; }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input {
+      user-select: text;
+    }
+    /* Scrollbar limpio para tabla bidireccional */
+    .table-scroller::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .table-scroller::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .table-scroller::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shakeDice {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-14deg) scale(1.1); }
+      75% { transform: rotate(14deg) scale(1.1); }
+    }
+    .dice-spin:active {
+      animation: shakeDice 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body class="h-dvh flex flex-col overflow-hidden bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 font-sans antialiased tracking-tight">
+
+  <!-- HEADER FIJO -->
+  <header class="shrink-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <button onclick="playSound('dice')" class="dice-spin w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl shrink-0" title="Tirar dado">
+        🎲
+      </button>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-extrabold text-base sm:text-lg tracking-tight truncate">Generala</h1>
+          <span id="statusBadge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
+            En juego
+          </span>
+        </div>
+        <div class="flex items-center gap-2 mt-0.5">
+          <div class="w-20 sm:w-28 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="progressText" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">0/22</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="openHistoryModal()" class="relative px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1 transition" title="Historial y copas">
+        <span>🏆</span>
+        <span class="hidden xs:inline">Historial</span>
+        <span id="historyCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500 text-slate-950 font-extrabold">0</span>
+      </button>
+
+      <button onclick="openPlayersModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center gap-1 transition" title="Editar jugadores">
+        <span>👥</span>
+        <span id="playerCountLabel">2</span>
+      </button>
+
+      <button id="themeBtn" onclick="toggleTheme()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm transition" title="Cambiar tema claro/oscuro">
+        ☀️
+      </button>
+
+      <button id="soundBtn" onclick="toggleSound()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sm transition" title="Sonido">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR ÚNICO CON SCROLL BIDIRECCIONAL Y ANCLAJE STICKY REAL -->
+  <main class="flex-1 min-h-0 overflow-auto relative table-scroller bg-slate-50 dark:bg-slate-950">
+    <table class="border-separate border-spacing-0 w-max min-w-full text-sm">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+      <tfoot id="tableFoot"></tfoot>
+    </table>
+  </main>
+
+  <!-- BARRA INFERIOR FIJA -->
+  <footer class="shrink-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+    <button onclick="confirmNewGame()" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 transition shrink-0">
+      <span>🔄</span>
+      <span>Nueva</span>
+    </button>
+
+    <button id="revealBtn" onclick="revealResults()" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+      <span>🔮</span>
+      <span id="revealBtnText">Revelar resultado final</span>
+    </button>
+  </footer>
+
+  <!-- MODAL: SELECTOR DE PUNTAJE DE JUGADA -->
+  <div id="scoreModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-xs p-0 sm:p-4" onclick="closeScoreModal(event)">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-pop" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p id="modalPlayerName" class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Jugador</p>
+          <h2 id="modalCategoryName" class="text-xl font-extrabold">Categoría</h2>
+        </div>
+        <button onclick="closeScoreModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white font-bold">✕</button>
+      </div>
+
+      <div id="scoreOptionsGrid" class="grid grid-cols-3 gap-2.5 mb-4"></div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="applyCellScore('X')" class="py-3 px-4 rounded-2xl font-extrabold text-sm bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center justify-center gap-1.5 transition">
+          <span>✕</span>
+          <span>Tachar (0)</span>
+        </button>
+        <button onclick="applyCellScore(null)" class="py-3 px-4 rounded-2xl font-bold text-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5 transition">
+          <span>🧹</span>
+          <span>Borrar celda</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GESTIÓN DE JUGADORES -->
+  <div id="playersModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-xs p-0 sm:p-4" onclick="closePlayersModal(event)">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-pop max-h-[85dvh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div>
+          <h2 class="text-lg font-extrabold">👥 Jugadores</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">De 1 a 6 jugadores en mesa</p>
+        </div>
+        <button onclick="closePlayersModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+
+      <div id="playersList" class="space-y-2.5 overflow-y-auto flex-1 pr-1 my-2"></div>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2 shrink-0">
+        <button id="addPlayerBtn" onclick="addPlayer()" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition">
+          + Agregar jugador
+        </button>
+        <button onclick="closePlayersModal()" class="py-2.5 px-5 rounded-xl font-extrabold text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REVELACIÓN DE RESULTADO FINAL -->
+  <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" onclick="closeWinnerModal(event)">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-amber-500/40 rounded-3xl p-6 shadow-2xl animate-pop text-center relative overflow-hidden" onclick="event.stopPropagation()">
+      <div class="text-5xl mb-2">🏆</div>
+      <p id="winnerSubtitle" class="text-xs font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">¡Tenemos campeón!</p>
+      <h2 id="winnerTitle" class="text-2xl sm:text-3xl font-black mt-1 mb-1">Jugador</h2>
+      <p id="winnerPhrase" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 italic mb-4"></p>
+
+      <div id="podiumList" class="space-y-2 text-left mb-5 max-h-56 overflow-y-auto"></div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="startRematch()" class="py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 transition">
+          🔄 Jugar revancha
+        </button>
+        <button onclick="closeWinnerModal(); openHistoryModal();" class="py-3 px-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+          📜 Ver historial
+        </button>
+      </div>
+      <button onclick="closeWinnerModal()" class="mt-3 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-300">
+        Volver a ver la planilla destapada
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: HISTORIAL Y PARTIDAS GANADAS -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-xs p-0 sm:p-4" onclick="closeHistoryModal(event)">
+    <div class="w-full sm:max-w-lg bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-pop max-h-[88dvh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div>
+          <h2 class="text-lg font-extrabold">🏆 Copas e Historial</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Partidas ganadas acumuladas en este dispositivo</p>
+        </div>
+        <button onclick="closeHistoryModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 space-y-4 pr-1 my-1">
+        <!-- Ranking de copas -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2">Tabla de Campeones</h3>
+          <div id="winsLeaderboard" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Lista de partidos -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Partidos Jugados</h3>
+          <div id="matchesHistoryList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <button id="resetHistoryBtn" onclick="handleResetHistory()" class="py-2.5 px-3.5 rounded-xl font-bold text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-500/30 transition">
+          🗑️ Resetear historial
+        </button>
+        <button onclick="closeHistoryModal()" class="py-2.5 px-5 rounded-xl font-extrabold text-xs bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FLOTANTE -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-slate-900 dark:bg-slate-800 text-white border border-amber-500/40 px-4 py-2 rounded-full shadow-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap">
+    <span id="toastIcon">🎲</span>
+    <span id="toastMsg">Mensaje</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'generala_live_mvp_v3';
+
+    const CATEGORIES = [
+      { id: '1', label: '1', sub: 'Al uno', type: 'num', unit: 1 },
+      { id: '2', label: '2', sub: 'Al dos', type: 'num', unit: 2 },
+      { id: '3', label: '3', sub: 'Al tres', type: 'num', unit: 3 },
+      { id: '4', label: '4', sub: 'Al cuatro', type: 'num', unit: 4 },
+      { id: '5', label: '5', sub: 'Al cinco', type: 'num', unit: 5 },
+      { id: '6', label: '6', sub: 'Al seis', type: 'num', unit: 6 },
+      { id: 'escalera', label: 'Escalera', sub: '20 / 25', type: 'special', base: 20, served: 25 },
+      { id: 'full', label: 'Full', sub: '30 / 35', type: 'special', base: 30, served: 35 },
+      { id: 'poker', label: 'Póker', sub: '40 / 45', type: 'special', base: 40, served: 45 },
+      { id: 'generala', label: 'Generala', sub: '50 / 55', type: 'special', base: 50, served: 55 },
+      { id: 'doble', label: 'Doble', sub: '100 / 105', type: 'special', base: 100, served: 105 }
+    ];
+
+    const FUN_PHRASES = {
+      served: [
+        '¡Servida de galera! Imparable.',
+        '¡Ni miró los dados! Jugada servida.',
+        '¡Eso es muñeca pura, papá!'
+      ],
+      generala: [
+        '¡GENERALA! Aplausos en la mesa 👏',
+        '¡Cinco iguales! Que paguen la vuelta.',
+        '¡ Tremenda Generala!'
+      ],
+      doble: [
+        '¡¡GENERALA DOBLE!! Cerrá el boliche 🔥',
+        '¡Histórico! Generala Doble en vivo.',
+        '¡100 puntos adentro! Locura total.'
+      ],
+      scratch: [
+        'A veces hay que saber sacrificarse...',
+        'Tachada táctica, sigue el partido.',
+        '¡Uhh, dolorosa esa cruz!'
+      ],
+      win: [
+        '¡Partidazo! Ganó con autoridad en la última bola.',
+        '¡A cobrar! La mesa ya tiene dueño.',
+        '¡Campanazo final y victoria merecida!'
+      ]
+    };
+
+    let state = {
+      players: [
+        { id: 'p1', name: 'Agustín', scores: {} },
+        { id: 'p2', name: 'Juan', scores: {} }
+      ],
+      revealed: false,
+      matchRecorded: false,
+      history: [],
+      sound: true,
+      theme: 'dark'
+    };
+
+    let activeCell = null; // { playerId, catId }
+    let resetConfirmPending = false;
+    let audioCtx = null;
+
+    function init() {
+      loadState();
+      applyTheme();
+      updateSoundIcon();
+      renderAll();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
+            state = {
+              players: parsed.players,
+              revealed: Boolean(parsed.revealed),
+              matchRecorded: Boolean(parsed.matchRecorded),
+              history: Array.isArray(parsed.history) ? parsed.history : [],
+              sound: parsed.sound !== undefined ? parsed.sound : true,
+              theme: parsed.theme === 'light' ? 'light' : 'dark'
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudo leer el estado guardado', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('No se pudo guardar el estado', e);
+      }
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        if (btn) btn.textContent = '☀️';
+      } else {
+        html.classList.remove('dark');
+        if (btn) btn.textContent = '🌙';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+      playSound('tap');
+    }
+
+    function updateSoundIcon() {
+      const btn = document.getElementById('soundBtn');
+      if (btn) btn.textContent = state.sound ? '🔊' : '🔇';
+    }
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      updateSoundIcon();
+      saveState();
+      if (state.sound) playSound('tap');
+      showToast(state.sound ? '🔊' : '🔇', state.sound ? 'Sonido activado' : 'Sonido silenciado');
+    }
+
+    // Sintetizador Web Audio (sin archivos externos)
+    function playSound(type) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'tap') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'scratch') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(130, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else if (type === 'dice') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.setValueAtTime(480, now + 0.05);
+          osc.frequency.setValueAtTime(360, now + 0.1);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (type === 'fanfare') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.12, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.32);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.33);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function triggerConfetti(intense = false) {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: intense ? 110 : 45,
+        spread: intense ? 80 : 55,
+        origin: { y: 0.65 }
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(icon, msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    function pickPhrase(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function normalizeName(name) {
+      return (name || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function getWinsMap() {
+      const wins = {};
+      state.history.forEach(match => {
+        if (Array.isArray(match.winners)) {
+          match.winners.forEach(w => {
+            const key = normalizeName(w);
+            if (!key) return;
+            if (!wins[key]) wins[key] = { displayName: w.trim(), count: 0 };
+            wins[key].displayName = w.trim();
+            wins[key].count += 1;
+          });
+        }
+      });
+      return wins;
+    }
+
+    function computeStats() {
+      let filledCells = 0;
+      const totalCells = state.players.length * CATEGORIES.length;
+
+      const playerTotals = state.players.map(p => {
+        let sum = 0;
+        CATEGORIES.forEach(cat => {
+          const val = p.scores[cat.id];
+          if (val !== undefined && val !== null) {
+            filledCells++;
+            if (typeof val === 'number') sum += val;
+          }
+        });
+        return { id: p.id, name: p.name, total: sum };
+      });
+
+      const maxScore = Math.max(...playerTotals.map(p => p.total), 0);
+      const hasAnyScore = playerTotals.some(p => p.total > 0);
+      const leaders = hasAnyScore ? playerTotals.filter(p => p.total === maxScore) : [];
+
+      return {
+        filledCells,
+        totalCells,
+        isComplete: totalCells > 0 && filledCells === totalCells,
+        playerTotals,
+        maxScore,
+        leaders
+      };
+    }
+
+    function renderAll() {
+      const stats = computeStats();
+      const winsMap = getWinsMap();
+
+      // Header badges & progress
+      document.getElementById('playerCountLabel').textContent = state.players.length;
+      document.getElementById('historyCountBadge').textContent = state.history.length;
+
+      const pct = stats.totalCells > 0 ? Math.round((stats.filledCells / stats.totalCells) * 100) : 0;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `${stats.filledCells}/${stats.totalCells}`;
+
+      const statusBadge = document.getElementById('statusBadge');
+      const revealBtnText = document.getElementById('revealBtnText');
+      if (state.revealed) {
+        statusBadge.textContent = 'Destapado';
+        statusBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+        revealBtnText.textContent = 'Ver podio ganador';
+      } else if (stats.isComplete) {
+        statusBadge.textContent = '¡Completa!';
+        statusBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 animate-pulse';
+        revealBtnText.textContent = '¡Destapar ganador ahora!';
+      } else {
+        statusBadge.textContent = 'Suspenso';
+        statusBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25';
+        revealBtnText.textContent = 'Revelar resultado final';
+      }
+
+      // THEAD (Anclado arriba + esquina izquierda)
+      const thead = document.getElementById('tableHead');
+      let headHtml = '<tr>';
+      headHtml += `
+        <th class="sticky top-0 left-0 z-30 min-w-[112px] w-[112px] bg-slate-200 dark:bg-slate-900 border-b border-r border-slate-300 dark:border-slate-800 px-3 py-2.5 text-left shadow-[2px_2px_6px_rgba(0,0,0,0.08)]">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Jugada</span>
+        </th>
+      `;
+
+      state.players.forEach(p => {
+        const pStat = stats.playerTotals.find(x => x.id === p.id);
+        const isLeader = state.revealed && stats.leaders.some(l => l.id === p.id);
+        const winInfo = winsMap[normalizeName(p.name)];
+        const cupsCount = winInfo ? winInfo.count : 0;
+
+        headHtml += `
+          <th class="sticky top-0 z-20 min-w-[106px] bg-white dark:bg-slate-900 border-b border-r border-slate-200 dark:border-slate-800 px-2.5 py-2 text-center shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
+            <div class="flex flex-col items-center justify-center">
+              <div class="flex items-center justify-center gap-1 max-w-[96px]">
+                ${isLeader ? '<span class="text-xs">👑</span>' : ''}
+                <span class="font-extrabold text-xs sm:text-sm truncate ${isLeader ? 'text-amber-600 dark:text-amber-400' : ''}">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                ${state.revealed
+                  ? `<span class="text-[11px] font-black px-1.5 py-0.2 rounded-md ${isLeader ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${pStat.total} pts</span>`
+                  : `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">🔒 ???</span>`
+                }
+                ${cupsCount > 0
+                  ? `<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30" title="Partidas ganadas">🏆${cupsCount}</span>`
+                  : ''
+                }
+              </div>
+            </div>
+          </th>
+        `;
+      });
+      headHtml += '</tr>';
+      thead.innerHTML = headHtml;
+
+      // TBODY (Columna izquierda anclada)
+      const tbody = document.getElementById('tableBody');
+      let bodyHtml = '';
+
+      CATEGORIES.forEach((cat, idx) => {
+        const isDivider = idx === 6; // Separador entre números (1-6) y jugadas mayores
+        const rowBg = idx % 2 === 0
+          ? 'bg-white dark:bg-slate-950'
+          : 'bg-slate-50/90 dark:bg-slate-900/50';
+        const stickyLeftBg = idx % 2 === 0
+          ? 'bg-slate-100 dark:bg-slate-900'
+          : 'bg-slate-200/80 dark:bg-slate-800/95';
+
+        bodyHtml += `<tr class="${rowBg}">`;
+        bodyHtml += `
+          <td class="sticky left-0 z-10 min-w-[112px] w-[112px] ${stickyLeftBg} border-b ${isDivider ? 'border-t-2 border-t-amber-500/40' : ''} border-r border-slate-300 dark:border-slate-800 px-3 py-2.5 shadow-[2px_0_6px_rgba(0,0,0,0.06)]">
+            <div class="font-extrabold text-xs sm:text-sm leading-tight">${cat.label}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">${cat.sub}</div>
+          </td>
+        `;
+
+        state.players.forEach(p => {
+          const val = p.scores[cat.id];
+          let cellContent = '<span class="text-slate-300 dark:text-slate-700 text-base font-light">+</span>';
+          let cellStyle = 'hover:bg-amber-500/10 active:bg-amber-500/20';
+
+          if (val === 'X') {
+            cellContent = '<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-black text-sm border border-rose-500/25">✕</span>';
+          } else if (typeof val === 'number') {
+            const isServed = cat.type === 'special' && val === cat.served;
+            const isMaxNum = cat.type === 'num' && val === cat.unit * 5;
+            cellContent = `
+              <div class="inline-flex items-center gap-0.5 font-black text-base ${isServed || isMaxNum ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}">
+                <span>${val}</span>
+                ${isServed ? '<span class="text-xs" title="Servida">⚡</span>' : ''}
+              </div>
+            `;
+          }
+
+          bodyHtml += `
+            <td onclick="openScoreModal('${p.id}', '${cat.id}')" class="border-b ${isDivider ? 'border-t-2 border-t-amber-500/40' : ''} border-r border-slate-200 dark:border-slate-800/80 px-2 py-2.5 text-center cursor-pointer transition ${cellStyle}">
+              ${cellContent}
+            </td>
+          `;
+        });
+
+        bodyHtml += '</tr>';
+      });
+      tbody.innerHTML = bodyHtml;
+
+      // TFOOT (Fila TOTAL anclada abajo + esquina izquierda)
+      const tfoot = document.getElementById('tableFoot');
+      let footHtml = '<tr>';
+      footHtml += `
+        <td class="sticky bottom-0 left-0 z-30 min-w-[112px] w-[112px] bg-slate-200 dark:bg-slate-900 border-t-2 border-r border-slate-300 dark:border-slate-700 px-3 py-3 text-left shadow-[2px_-2px_6px_rgba(0,0,0,0.08)]">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">TOTAL</span>
+        </td>
+      `;
+
+      state.players.forEach(p => {
+        const pStat = stats.playerTotals.find(x => x.id === p.id);
+        const isLeader = state.revealed && stats.leaders.some(l => l.id === p.id);
+
+        footHtml += `
+          <td class="sticky bottom-0 z-20 min-w-[106px] bg-white dark:bg-slate-900 border-t-2 border-r border-slate-300 dark:border-slate-700 px-2.5 py-3 text-center shadow-[0_-2px_6px_rgba(0,0,0,0.06)]">
+            ${state.revealed
+              ? `<span class="text-base font-black ${isLeader ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}">${pStat.total}</span>`
+              : `<span class="text-xs font-extrabold text-slate-400 dark:text-slate-500">🔒 ???</span>`
+            }
+          </td>
+        `;
+      });
+      footHtml += '</tr>';
+      tfoot.innerHTML = footHtml;
+    }
+
+    // MODAL DE PUNTAJES
+    function openScoreModal(playerId, catId) {
+      const player = state.players.find(p => p.id === playerId);
+      const cat = CATEGORIES.find(c => c.id === catId);
+      if (!player || !cat) return;
+
+      activeCell = { playerId, catId };
+      document.getElementById('modalPlayerName').textContent = player.name;
+      document.getElementById('modalCategoryName').textContent = `${cat.label} (${cat.sub})`;
+
+      const grid = document.getElementById('scoreOptionsGrid');
+      const currentVal = player.scores[catId];
+      let buttonsHtml = '';
+
+      if (cat.type === 'num') {
+        grid.className = 'grid grid-cols-5 gap-2 mb-4';
+        for (let mult = 1; mult <= 5; mult++) {
+          const pts = mult * cat.unit;
+          const active = currentVal === pts;
+          buttonsHtml += `
+            <button onclick="applyCellScore(${pts})" class="py-3.5 rounded-2xl font-black text-base border transition active:scale-95 ${
+              active
+                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
+                : 'bg-slate-100 hover:bg-amber-500/20 dark:bg-slate-800 dark:hover:bg-amber-500/20 border-slate-200 dark:border-slate-700'
+            }">
+              ${pts}
+            </button>
+          `;
+        }
+      } else {
+        grid.className = 'grid grid-cols-2 gap-2.5 mb-4';
+        const opts = [
+          { pts: cat.base, label: 'Armada', badge: '' },
+          { pts: cat.served, label: 'Servida', badge: '⚡' }
+        ];
+        opts.forEach(o => {
+          const active = currentVal === o.pts;
+          buttonsHtml += `
+            <button onclick="applyCellScore(${o.pts})" class="py-3.5 px-3 rounded-2xl font-extrabold border transition active:scale-95 flex flex-col items-center justify-center ${
+              active
+                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md'
+                : 'bg-slate-100 hover:bg-amber-500/20 dark:bg-slate-800 dark:hover:bg-amber-500/20 border-slate-200 dark:border-slate-700'
+            }">
+              <span class="text-xl font-black">${o.pts} ${o.badge}</span>
+              <span class="text-[11px] opacity-80">${o.label}</span>
+            </button>
+          `;
+        });
+      }
+
+      grid.innerHTML = buttonsHtml;
+      const modal = document.getElementById('scoreModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      playSound('tap');
+    }
+
+    function closeScoreModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      const modal = document.getElementById('scoreModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeCell = null;
+    }
+
+    function applyCellScore(val) {
+      if (!activeCell) return;
+      const player = state.players.find(p => p.id === activeCell.playerId);
+      const cat = CATEGORIES.find(c => c.id === activeCell.catId);
+      if (!player || !cat) return;
+
+      if (val === null) {
+        delete player.scores[cat.id];
+        playSound('tap');
+      } else {
+        player.scores[cat.id] = val;
+        if (val === 'X') {
+          playSound('scratch');
+          showToast('✕', pickPhrase(FUN_PHRASES.scratch));
+        } else if (cat.id === 'doble') {
+          playSound('fanfare');
+          triggerConfetti(true);
+          showToast('🔥', pickPhrase(FUN_PHRASES.doble));
+        } else if (cat.id === 'generala') {
+          playSound('fanfare');
+          triggerConfetti(true);
+          showToast('🎲', pickPhrase(FUN_PHRASES.generala));
+        } else if (cat.type === 'special' && val === cat.served) {
+          playSound('fanfare');
+          triggerConfetti(false);
+          showToast('⚡', pickPhrase(FUN_PHRASES.served));
+        } else {
+          playSound('tap');
+        }
+      }
+
+      saveState();
+      closeScoreModal();
+      renderAll();
+
+      const stats = computeStats();
+      if (stats.isComplete && !state.revealed) {
+        setTimeout(() => {
+          showToast('🔮', '¡Planilla completa! Tocá abajo para destapar al ganador');
+        }, 350);
+      }
+    }
+
+    // REVELAR RESULTADO FINAL + GUARDAR EN HISTORIAL
+    function revealResults() {
+      const stats = computeStats();
+      if (stats.filledCells === 0) {
+        showToast('🎲', 'Anotá al menos una jugada antes de destapar');
+        return;
+      }
+
+      state.revealed = true;
+
+      // Registrar en el historial una sola vez por partido
+      if (!state.matchRecorded) {
+        const sorted = [...stats.playerTotals].sort((a, b) => b.total - a.total);
+        const topScore = sorted[0]?.total || 0;
+        const winners = topScore > 0
+          ? sorted.filter(p => p.total === topScore).map(p => p.name)
+          : [];
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' }) +
+          ' ' + now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+
+        state.history.unshift({
+          id: 'm_' + Date.now(),
+          date: dateStr,
+          winners,
+          results: sorted.map(p => ({ name: p.name, total: p.total }))
+        });
+        state.matchRecorded = true;
+      }
+
+      saveState();
+      renderAll();
+      playSound('fanfare');
+      triggerConfetti(true);
+
+      // Poblar modal del ganador
+      const sorted = [...stats.playerTotals].sort((a, b) => b.total - a.total);
+      const topScore = sorted[0]?.total || 0;
+      const winners = sorted.filter(p => p.total === topScore);
+
+      const subtitle = document.getElementById('winnerSubtitle');
+      const title = document.getElementById('winnerTitle');
+      const phrase = document.getElementById('winnerPhrase');
+
+      if (topScore === 0) {
+        subtitle.textContent = 'Sin puntos aún';
+        title.textContent = 'Empate en 0';
+        phrase.textContent = '¡Falta tirar más dados!';
+      } else if (winners.length > 1) {
+        subtitle.textContent = '¡Empate épico en la cima!';
+        title.textContent = winners.map(w => w.name).join(' & ');
+        phrase.textContent = `Igualaron con ${topScore} puntos.`;
+      } else {
+        const diff = sorted.length > 1 ? topScore - sorted[1].total : topScore;
+        subtitle.textContent = '¡Campeón de la mesa!';
+        title.textContent = winners[0].name;
+        phrase.textContent = sorted.length > 1
+          ? `${pickPhrase(FUN_PHRASES.win)} (+${diff} pts de ventaja)`
+          : pickPhrase(FUN_PHRASES.win);
+      }
+
+      const podiumList = document.getElementById('podiumList');
+      podiumList.innerHTML = sorted.map((p, idx) => {
+        const isFirst = idx === 0 && p.total > 0;
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border ${
+            isFirst
+              ? 'bg-amber-500/15 border-amber-500/40 font-extrabold'
+              : 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 font-semibold'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base">${medal}</span>
+              <span class="truncate text-sm">${escapeHtml(p.name)}</span>
+            </div>
+            <span class="text-sm font-black ${isFirst ? 'text-amber-600 dark:text-amber-400' : ''}">${p.total} pts</span>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('winnerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWinnerModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      const modal = document.getElementById('winnerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function startRematch() {
+      state.players.forEach(p => { p.scores = {}; });
+      state.revealed = false;
+      state.matchRecorded = false;
+      saveState();
+      closeWinnerModal();
+      renderAll();
+      playSound('dice');
+      showToast('🎲', '¡Arrancó la revancha! Planilla limpia');
+    }
+
+    function confirmNewGame() {
+      const stats = computeStats();
+      if (stats.filledCells === 0) {
+        showToast('🎲', 'La planilla ya está lista para jugar');
+        return;
+      }
+      const confirmed = window.confirm('¿Empezar una partida nueva? Se borrarán los puntajes actuales.');
+      if (!confirmed) return;
+      state.players.forEach(p => { p.scores = {}; });
+      state.revealed = false;
+      state.matchRecorded = false;
+      saveState();
+      renderAll();
+      playSound('dice');
+      showToast('🔄', 'Nueva partida iniciada');
+    }
+
+    // GESTIÓN DE JUGADORES
+    function openPlayersModal() {
+      renderPlayersList();
+      const modal = document.getElementById('playersModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePlayersModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      const modal = document.getElementById('playersModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      saveState();
+      renderAll();
+    }
+
+    function renderPlayersList() {
+      const list = document.getElementById('playersList');
+      const winsMap = getWinsMap();
+
+      list.innerHTML = state.players.map((p, idx) => {
+        const winInfo = winsMap[normalizeName(p.name)];
+        const cups = winInfo ? winInfo.count : 0;
+        return `
+          <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-2">
+            <span class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 font-black text-xs flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <input
+              type="text"
+              maxlength="16"
+              value="${escapeHtml(p.name)}"
+              oninput="renamePlayer('${p.id}', this.value)"
+              placeholder="Nombre..."
+              class="flex-1 min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-amber-500"
+            />
+            ${cups > 0 ? `<span class="text-xs font-extrabold text-amber-600 dark:text-amber-400 shrink-0">🏆${cups}</span>` : ''}
+            ${state.players.length > 1
+              ? `<button onclick="removePlayer('${p.id}')" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-bold shrink-0 transition" title="Borrar jugador">🗑️ Borrar</button>`
+              : ''
+            }
+          </div>
+        `;
+      }).join('');
+
+      const addBtn = document.getElementById('addPlayerBtn');
+      if (state.players.length >= 6) {
+        addBtn.disabled = true;
+        addBtn.classList.add('opacity-40', 'cursor-not-allowed');
+      } else {
+        addBtn.disabled = false;
+        addBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+      }
+    }
+
+    function renamePlayer(id, newName) {
+      const player = state.players.find(p => p.id === id);
+      if (player) {
+        player.name = newName.trim() || `Jugador`;
+        saveState();
+      }
+    }
+
+    function addPlayer() {
+      if (state.players.length >= 6) return;
+      const nextNum = state.players.length + 1;
+      state.players.push({
+        id: 'p_' + Date.now(),
+        name: `Jugador ${nextNum}`,
+        scores: {}
+      });
+      saveState();
+      renderPlayersList();
+      renderAll();
+      playSound('tap');
+    }
+
+    function removePlayer(id) {
+      if (state.players.length <= 1) return;
+      state.players = state.players.filter(p => p.id !== id);
+      saveState();
+      renderPlayersList();
+      renderAll();
+      playSound('scratch');
+    }
+
+    // HISTORIAL Y RANKING DE COPAS
+    function openHistoryModal() {
+      resetConfirmPending = false;
+      const resetBtn = document.getElementById('resetHistoryBtn');
+      resetBtn.textContent = '🗑️ Resetear historial';
+      resetBtn.classList.remove('bg-rose-600', 'text-white');
+
+      renderHistoryContent();
+      const modal = document.getElementById('historyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHistoryModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      const modal = document.getElementById('historyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderHistoryContent() {
+      const winsMap = getWinsMap();
+      const ranking = Object.values(winsMap).sort((a, b) => b.count - a.count);
+
+      const leaderboardEl = document.getElementById('winsLeaderboard');
+      if (ranking.length === 0) {
+        leaderboardEl.innerHTML = `
+          <div class="text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/60 rounded-2xl p-3 text-center">
+            Todavía no hay copas registradas. ¡Destapá el resultado al terminar una partida!
+          </div>
+        `;
+      } else {
+        leaderboardEl.innerHTML = ranking.map((item, idx) => `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border ${
+            idx === 0
+              ? 'bg-amber-500/15 border-amber-500/40'
+              : 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm font-black">${idx === 0 ? '👑' : `#${idx + 1}`}</span>
+              <span class="font-extrabold text-sm truncate">${escapeHtml(item.displayName)}</span>
+            </div>
+            <span class="text-xs font-black px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300">
+              🏆 ${item.count} ${item.count === 1 ? 'ganada' : 'ganadas'}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      const listEl = document.getElementById('matchesHistoryList');
+      if (state.history.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-xs text-slate-500 dark:text-slate-400 text-center py-4">
+            Sin partidos en el historial.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = state.history.map((m, idx) => {
+          const winnerLabel = m.winners && m.winners.length > 0
+            ? `🏆 ${m.winners.join(' & ')}`
+            : 'Empate en 0';
+          const scoresSummary = (m.results || [])
+            .map(r => `${escapeHtml(r.name)}: ${r.total}`)
+            .join(' · ');
+
+          return `
+            <div class="bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-3">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400 truncate">${escapeHtml(winnerLabel)}</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">#${state.history.length - idx} · ${escapeHtml(m.date || '')}</span>
+              </div>
+              <p class="text-xs text-slate-700 dark:text-slate-300 font-medium">${scoresSummary}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function handleResetHistory() {
+      if (state.history.length === 0) {
+        showToast('ℹ️', 'El historial ya está vacío');
+        return;
+      }
+      const btn = document.getElementById('resetHistoryBtn');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        btn.textContent = '⚠️ ¿Confirmar borrado?';
+        btn.classList.add('bg-rose-600', 'text-white');
+        return;
+      }
+
+      state.history = [];
+      state.matchRecorded = false;
+      resetConfirmPending = false;
+      btn.textContent = '🗑️ Resetear historial';
+      btn.classList.remove('bg-rose-600', 'text-white');
+
+      saveState();
+      renderHistoryContent();
+      renderAll();
+      playSound('scratch');
+      showToast('🗑️', 'Historial y copas reseteados');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
