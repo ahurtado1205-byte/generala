@@ -2,7 +2,7 @@
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GENERALA — anotador de mesa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -121,7 +121,7 @@
     .casino-theme .dark\:border-slate-800, .casino-theme .dark\:border-slate-700,
     .casino-theme .border-slate-200, .casino-theme .border-slate-300,
     .casino-theme .border-slate-100 { border-color: var(--felt-line) !important; }
-    .casino-theme h1 { color: var(--gold-bright) !important; font-size: 1.85rem; line-height: 1; letter-spacing: .09em; }
+    .casino-theme h1 { color: var(--gold-bright) !important; font-size: 2.1rem; line-height: 1; letter-spacing: .09em; }
     .casino-theme .casino-sticky-head,
     .casino-theme .casino-sticky-left,
     .casino-theme .casino-sticky-foot,
@@ -169,6 +169,70 @@
     .casino-theme #scoreOptionsGrid + div { border-color: var(--felt-line) !important; }
     .casino-theme input { background: var(--felt-base) !important; color: var(--ivory-text) !important; border-color: var(--felt-line) !important; }
     .casino-theme .table-scroller::-webkit-scrollbar-thumb { background: rgba(212,175,55,.45); }
+    .casino-theme #tableHead th:first-child span { font-size: .75rem; }
+    .casino-theme #tableHead th .font-extrabold { font-size: .95rem; }
+    .casino-theme #tableBody td:first-child div:first-child { font-size: 1rem; }
+    .casino-theme #tableBody td:first-child div:last-child { font-size: .75rem; }
+    .casino-theme #tableBody td:not(:first-child) { font-size: 1.15rem; }
+    .casino-theme #tableFoot td:first-child span { font-size: .8rem; }
+    .casino-theme #tableFoot td:not(:first-child) { font-size: 1.25rem; }
+
+    @media (max-width: 639px) {
+      .casino-theme h1 { font-size: 1.7rem; letter-spacing: .055em; }
+      .casino-theme header { padding: .5rem; gap: .35rem; }
+      .casino-theme header > div:first-child { gap: .35rem; }
+      .casino-theme header > div:first-child > button { width: 2rem; height: 2rem; font-size: 1.15rem; }
+      .casino-theme #gameTitleRow { flex-direction: column; align-items: flex-start; gap: .05rem; }
+      .casino-theme header > div:first-child > div:last-child { gap: .35rem; }
+      .casino-theme header > div:first-child > div:last-child > div { width: 3.5rem; }
+      .casino-theme #statusBadge { font-size: .58rem; padding: .1rem .4rem; }
+      .casino-theme header > div:last-child { gap: .25rem; }
+      .casino-theme header > div:last-child > button { padding: .3rem .4rem; font-size: .68rem; }
+      .casino-theme #themeBtn, .casino-theme #soundBtn { width: 1.8rem; height: 1.8rem; }
+      .casino-theme #progressText { font-size: .72rem; }
+      .casino-theme #tableHead th:first-child span { font-size: .8rem; }
+      .casino-theme #tableHead th .font-extrabold { font-size: .95rem; }
+      .casino-theme #tableBody td:first-child div:first-child { font-size: 1.08rem; }
+      .casino-theme #tableBody td:first-child div:last-child { font-size: .78rem; }
+      .casino-theme #tableBody td:not(:first-child) { font-size: 1.25rem; }
+      .casino-theme #tableFoot td:not(:first-child) { font-size: 1.35rem; }
+
+      .casino-theme #scoreModal {
+        align-items: stretch !important; padding: 0 !important;
+        background: rgba(2, 28, 21, .94) !important; backdrop-filter: blur(12px);
+      }
+      .casino-theme #scoreModal > div {
+        width: 100%; max-width: none; height: 100dvh; max-height: 100dvh;
+        min-height: 100%; border: 0; border-radius: 0;
+        padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+        display: flex; flex-direction: column; justify-content: center;
+        overflow-y: auto; box-sizing: border-box; animation: none;
+      }
+      .casino-theme #scoreModal > div > div:first-child { margin-bottom: 1rem; }
+      .casino-theme #modalPlayerName { font-size: 1rem; }
+      .casino-theme #modalCategoryName { font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1; }
+      .casino-theme #scoreModal > div > div:first-child > button { width: 3rem; height: 3rem; font-size: 1.25rem; }
+      .casino-theme #scoreOptionsGrid {
+        width: 100%; margin: 1.25rem auto 1.75rem; gap: .85rem;
+        justify-items: center; align-content: center;
+      }
+      .casino-theme #scoreOptionsGrid.grid-cols-5 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .9rem .45rem; }
+      .casino-theme #scoreOptionsGrid.grid-cols-5 .casino-chip { grid-column: span 2; }
+      .casino-theme #scoreOptionsGrid.grid-cols-5 .casino-chip:nth-child(4) { grid-column: 2 / span 2; }
+      .casino-theme #scoreOptionsGrid.grid-cols-5 .casino-chip:nth-child(5) { grid-column: 4 / span 2; }
+      .casino-theme #scoreOptionsGrid.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      .casino-theme #scoreOptionsGrid .casino-chip {
+        width: min(24vw, 6.25rem); height: min(24vw, 6.25rem); font-size: 1.5rem;
+      }
+      .casino-theme #scoreOptionsGrid.grid-cols-2 .casino-chip { width: min(31vw, 7rem); height: min(31vw, 7rem); }
+      .casino-theme #scoreOptionsGrid.grid-cols-2 .casino-chip span:first-child { font-size: 1.65rem; }
+      .casino-theme #scoreModal #scoreOptionsGrid + div {
+        width: 100%; margin-top: .5rem; padding-top: 1rem;
+      }
+      .casino-theme #scoreModal #scoreOptionsGrid + div button {
+        min-height: 4rem; font-size: 1rem; padding: .75rem .5rem;
+      }
+    }
     @media (prefers-reduced-motion: reduce) { .casino-theme .casino-chip { transition: none; } }
   </style>
 </head>
@@ -181,7 +245,7 @@
         🎲
       </button>
       <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
+        <div id="gameTitleRow" class="flex items-center gap-1.5">
           <h1 class="font-extrabold text-base sm:text-lg tracking-tight truncate">Generala</h1>
           <span id="statusBadge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
             En juego
